@@ -1,0 +1,61 @@
+set opt(nn) 4
+set opt(rp) AODV
+set opt(if) 0.5
+set opt(tf) 20.0
+
+set ns [new Simulator]
+
+set nodes [list]
+for {set i 0} {$i < $opt(nn)} {incr i} {
+lappend nodes [$ns node]
+}
+
+$ns node-config -adhocRouting $opt(rp) \
+-llType 2 \
+-macType 00 \
+-ifqType Queue/DropTail/PriQueue \
+-ifqsize 50 \
+-antType Antenna/OmniAntenna \
+-propType Propagation/TwoRayGround \
+-phyType Phy/WirelessPhy\
+-channel Channel/WirelessChannel
+
+for {set i 0} {$i < $opt(nn)} {incr i} {
+[lindex $nodes $i] set X_ [expr ($i * 100)]
+[lindex $nodes $i] set Y_ 0
+}
+
+set udp [new Agent/UDP]
+set null [new Agent/Null]
+
+$ns attach-agent [lindex $nodes 0] $udp
+$ns attach-agent [lindex $nodes 1] $null
+
+$ns connect $udp $null
+
+set udp_src [new Application/Traffic/CBR]
+$udp_src set packetSize_ 512
+$udp_src set rate_ 100kb
+$udp_src set interval_ 0.1
+$udp_src attach-agent $udp
+
+$ns at 0.0 "$udp_src start"
+$ns at 10.0 "$udp_src stop"
+
+$ns at $opt(tf) "finish"
+proc finish {} {
+global ns
+$ns flush-trace
+set tracefile [open out.tr w]
+$ns trace-all $tracefile
+set namfile [open out.nam w]
+$ns namtrace-all $namfile
+}
+
+
+$ns run
+
+
+
+#ns e6.tcl
+# nam out.nam

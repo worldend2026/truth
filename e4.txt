@@ -1,0 +1,98 @@
+#!/usr/bin/tclsh
+
+# 1. VARIABLES
+set myVar 10
+set greet "Hello, TCL!"
+puts $greet
+puts "My variable value: $myVar"
+puts ""
+
+# 2. INPUT HANDLING
+puts "Enter your name:"
+flush stdout
+gets stdin userName
+puts "Welcome, $userName!"
+puts ""
+
+# 3. ARITHMETIC OPERATIONS
+
+set a 10
+set b 5
+puts "a = $a, b = $b"
+puts "Sum: [expr {$a + $b}]"
+puts "Difference: [expr {$a - $b}]"
+puts "Product: [expr {$a * $b}]"
+puts "Division: [expr {$a / $b}]"
+puts "Modulus: [expr {$a % $b}]"
+puts ""
+
+# 4. IF-ELSE CONDITION
+
+set num 10
+if {$num > 10} {
+    puts "$num is greater than 10"
+} elseif {$num == 10} {
+    puts "$num is equal to 10"
+} else {
+    puts "$num is less than 10"
+}
+puts ""
+
+# 5. FOR LOOP
+
+for {set i 1} {$i <= 5} {incr i} {
+    puts "Iteration: $i"
+}
+puts ""
+
+# 6. WHILE LOOP
+
+set count 3
+while {$count > 0} {
+    puts "Countdown: $count"
+    incr count -1
+}
+puts ""
+
+# 7. ARRAYS
+
+array set student1 {name "Krishna" roll 02}
+array set student2 {name "Varun" roll 21}
+puts "Student 1 - Name: $student1(name), Roll: $student1(roll)"
+puts "Student 2 - Name: $student2(name), Roll: $student2(roll)"
+puts ""
+
+# 8. PROCEDURES
+
+proc greet {name} {
+    puts "Hello, $name!"
+}
+greet "Tony Stark"
+greet "Varun"
+puts ""
+
+# 9. GLOBAL VS LOCAL VARIABLES
+
+set x 5
+proc showX {} {
+    global x
+    puts "Global x: $x"
+}
+showX
+puts ""
+
+# 10. FILE HANDLING
+
+set fileId [open "data.txt" w]
+puts $fileId "Hello, File!"
+puts $fileId "This is line 2"
+puts $fileId "Written by Varun"
+close $fileId
+puts "Data written to data.txt"
+
+set fileId [open "data.txt" r]
+set content [read $fileId]
+puts "File content:"
+puts $content
+close $fileId
+puts ""

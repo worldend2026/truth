@@ -1,0 +1,34 @@
+clc; clear; close all
+n = input('n (>=2): ');
+
+G = randi([0 1], n, n); G = triu(G,1); G = G + G';
+mask = triu(rand(n) > 0.3, 1); mask = mask + mask'; G = G .* mask; G(1:n+1:end)=0;
+
+% ensure connectivity by linking components
+g = graph(G); comps = conncomp(g);
+while numel(unique(comps))>1
+    uc = unique(comps);
+    for k=1:numel(uc)-1
+        a = find(comps==uc(k),1); b = find(comps==uc(k+1),1);
+        G(a,b)=1; G(b,a)=1;
+    end
+    g = graph(G); comps = conncomp(g);
+end
+
+g = graph(G);
+d = distances(g); nh = zeros(n);
+for s=1:n
+  for t=1:n
+    if s==t, nh(s,t)=s; continue, end
+    p=shortestpath(g,s,t); nh(s,t)=isempty(p)*0+(~isempty(p))*p(min(2,end));
+  end
+end
+
+disp('Next-Hop Table:'); disp(nh);
+disp('Distances:'); disp(d);
+
+src=1; dst=min(3,n);
+[p,L]=shortestpath(g,src,dst);
+figure; h=plot(g,'Layout','circle','NodeLabel',1:n); title(sprintf('n=%d src=%d dst=%d',n,src,dst));
+fprintf('Path %d->%d: ',src,dst); disp(p); fprintf('Len=%d\n',L);
+highlight(h,p,'EdgeColor','r','LineWidth',2); highlight(h,p,'NodeColor','g','MarkerSize',8);

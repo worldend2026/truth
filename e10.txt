@@ -1,0 +1,33 @@
+clc; clear; close all
+n = input('n (>=2): ');
+if n==2
+    G=[0 1;1 0];
+else
+    G=zeros(n);
+    for i=1:n
+        j=mod(i,n)+1; G(i,j)=1; G(j,i)=1;
+    end
+end
+
+g=graph(G);
+d=distances(g); nh=zeros(n);
+for s=1:n
+  for t=1:n
+    if s==t, nh(s,t)=s; continue, end
+    p=shortestpath(g,s,t);
+    nh(s,t)=isempty(p)*0+(~isempty(p))*p(min(2,end));
+  end
+end
+
+disp('Next-Hop Table:'); disp(nh);
+disp('Distances:'); disp(d);
+
+src=1; dst=min(5,n);
+[p,L]=shortestpath(g,src,dst);
+figure; h=plot(g,'Layout','circle','NodeLabel',1:n);
+title(sprintf('n=%d src=%d dst=%d',n,src,dst));
+if isempty(p), disp('No path'); else
+  fprintf('Path %d->%d: ',src,dst); disp(p); fprintf('Len=%d\n',L);
+  highlight(h,p,'EdgeColor','r','LineWidth',2); 
+  highlight(h,p,'NodeColor','g','MarkerSize',8);
+end
